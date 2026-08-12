@@ -19,8 +19,12 @@ export const CHAR = {
   runState: "6e400009-b5a3-f393-e0a9-e50e24dcca9e",
   alerts: "6e40000a-b5a3-f393-e0a9-e50e24dcca9e",
 };
+let manager = null;
+function getManager() {
+  if (!manager) manager = new BleManager();
+  return manager;
+}
 
-const manager = new BleManager();
 let device = null;
 
 // Android needs explicit permission before it will scan.
@@ -44,7 +48,7 @@ export async function requestPermissions() {
 // Scans for any generator advertising our service UUID.
 // onFound is called for each unit discovered, so the UI can list them.
 export function scanForGenerators(onFound, onError) {
-  manager.startDeviceScan([SERVICE_UUID], null, (error, found) => {
+  getmanager().startDeviceScan([SERVICE_UUID], null, (error, found) => {
     if (error) {
       onError?.(error);
       return;
@@ -53,7 +57,7 @@ export function scanForGenerators(onFound, onError) {
   });
 
   // stop after 15s so the radio isn't left scanning
-  setTimeout(() => manager.stopDeviceScan(), 15000);
+  setTimeout(() =>getmanager.stopDeviceScan(), 15000);
 }
 
 export function stopScan() {
@@ -61,8 +65,8 @@ export function stopScan() {
 }
 
 export async function connect(deviceId) {
-  manager.stopDeviceScan();
-  const d = await manager.connectToDevice(deviceId);
+  getmanager().stopDeviceScan();
+  const d = await getmanager.connectToDevice(deviceId);
   await d.discoverAllServicesAndCharacteristics();
   device = d;
   return d;
